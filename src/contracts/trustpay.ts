@@ -189,6 +189,7 @@ export type CreatePaymentResponse = z.infer<typeof CreatePaymentResponseSchema>;
 export type Payment = z.infer<typeof PaymentSchema>;
 export type MerchantBalance = z.infer<typeof MerchantBalanceSchema>;
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>;
+export type LedgerList = z.infer<typeof LedgerListSchema>;
 export type CreatePayoutRequest = z.infer<typeof CreatePayoutRequestSchema>;
 export type Payout = z.infer<typeof PayoutSchema>;
 export type WebhookPayload = z.infer<typeof WebhookPayloadSchema>;
