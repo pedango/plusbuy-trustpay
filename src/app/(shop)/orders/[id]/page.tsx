@@ -129,7 +129,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <div className="card bg-[var(--shop-accent-tint)]">
               <p className="label">Escrow protection</p>
               <p className="mt-2 font-semibold">
-                {formatGhs(order.totalMinor)} is held safely by TrustPay
+                {formatGhs(order.totalMinor)} is held safely by OB Pay
               </p>
               {returnedMinor > 0 ? (
                 <p className="mt-1 text-sm text-[var(--muted)]">

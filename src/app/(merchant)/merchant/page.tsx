@@ -43,7 +43,7 @@ export default async function MerchantHome() {
     trustpayClient.getMerchantBalance(),
     trustpayClient.listLedger({ limit: 8 }),
   ]).catch((err: unknown) => {
-    error = err instanceof Error ? err.message : "Could not load TrustPay";
+    error = err instanceof Error ? err.message : "Could not load OB Pay";
     return null;
   });
 
@@ -78,7 +78,7 @@ export default async function MerchantHome() {
 
       {error ? (
         <div className="card border-[var(--status-bad-fg)] text-sm text-[var(--status-bad-fg)]">
-          TrustPay balances unavailable: {error}
+          OB Pay balances unavailable: {error}
         </div>
       ) : null}
 

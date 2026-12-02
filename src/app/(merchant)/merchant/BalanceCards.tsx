@@ -33,7 +33,7 @@ export function BalanceCards({ initial }: { initial: Balance }) {
     ["escrow", "Held in escrow", balance.escrowMinor, `${balance.pendingEscrowCount} orders awaiting confirmation`],
     ["available", "Available balance", balance.availableMinor, "Ready to withdraw"],
     ["withdrawn", "Total withdrawn", balance.withdrawnMinor, "Paid out"],
-    ["fees", "TrustPay fees paid", balance.feesPaidMinor, "Charged on release"],
+    ["fees", "OB Pay fees paid", balance.feesPaidMinor, "Charged on release"],
   ] as const;
 
   return (

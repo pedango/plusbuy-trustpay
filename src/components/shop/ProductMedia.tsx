@@ -4,12 +4,14 @@ export function ProductMedia({
   name,
   className,
   fit = "cover",
+  placeholderLabel = false,
 }: {
   imageUrl?: string | null;
   colorHex: string;
   name: string;
   className: string;
   fit?: "cover" | "contain";
+  placeholderLabel?: boolean;
 }) {
   if (imageUrl) {
     return (
@@ -23,10 +25,12 @@ export function ProductMedia({
 
   return (
     <div
-      className={`${className} border border-black/10`}
-      style={{ background: colorHex }}
+      className={`${className} product-placeholder`}
       role="img"
       aria-label={name}
-    />
+    >
+      <span className="product-placeholder-swatch" style={{ background: colorHex }} />
+      {placeholderLabel ? <span className="product-placeholder-label">No photo yet</span> : null}
+    </div>
   );
 }

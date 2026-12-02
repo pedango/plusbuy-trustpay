@@ -189,7 +189,7 @@ export async function reconcileOrder(orderId: string): Promise<{ changed: boolea
       data: {
         orderId,
         type: "RECONCILED",
-        message: "Order reconciled with TrustPay payment state",
+        message: "Order reconciled with OB Pay payment state",
         actor: "system",
       },
     });

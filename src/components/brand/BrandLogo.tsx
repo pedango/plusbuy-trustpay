@@ -23,14 +23,14 @@ const brandMeta: Record<
     textClass: "text-[var(--shop-navy)]",
   },
   trustpay: {
-    label: "TrustPay",
-    src: "/brand/trustpay-logo.jpg",
-    textClass: "text-[var(--tp-brand-dark)]",
+    label: "OB Pay",
+    src: "/brand/obpay-logo.png",
+    textClass: "text-[var(--shop-navy)]",
   },
 };
 
 /**
- * Brand mark for PlusBuy or TrustPay. Falls back to a text wordmark if the image fails.
+ * Brand mark for PlusBuy or OB Pay. Falls back to a text wordmark if the image fails.
  */
 export function BrandLogo({
   brand,

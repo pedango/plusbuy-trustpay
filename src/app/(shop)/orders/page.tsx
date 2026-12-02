@@ -1,20 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CalendarDays, Clock } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { formatClockTime, formatFullTimestamp, formatLongDate } from "@/lib/datetime";
 import { formatGhs } from "@/lib/money";
 import { getSession } from "@/lib/session";
-import { Badge } from "@/components/ui/Badge";
+import { OrderStatusBadge } from "@/components/shop/OrderStatusBadge";
 
 export const dynamic = "force-dynamic";
-
-function tone(status: string) {
-  if (status === "PAID_IN_ESCROW" || status === "DISPUTED") return "held" as const;
-  if (status === "COMPLETED") return "ok" as const;
-  if (status === "SHIPPED") return "shipped" as const;
-  if (status === "PENDING_PAYMENT") return "pending" as const;
-  if (status === "REFUNDED" || status === "CANCELLED") return "neutral" as const;
-  return "bad" as const;
-}
 
 export default async function OrdersPage() {
   const session = await getSession();
@@ -31,49 +24,80 @@ export default async function OrdersPage() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="shop-head">
         <div>
-          <h1 className="page-title">Orders</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            {orders.length} total · {open} open / awaiting action
+          <h1 className="shop-title">Orders</h1>
+          <p className="shop-meta">
+            <strong>{orders.length}</strong> {orders.length === 1 ? "order" : "orders"} ·{" "}
+            <strong>{open}</strong> open or awaiting action
           </p>
         </div>
-        <Link href="/products" className="btn btn-secondary btn-sm">
+        <Link href="/products" className="shop-btn">
           Continue shopping
         </Link>
       </div>
+
       {orders.length === 0 ? (
-        <div className="card">
-          <p className="text-[var(--muted)]">No orders yet.</p>
-          <Link href="/products" className="btn btn-primary mt-4 inline-flex">
+        <div className="shop-empty">
+          <p>You haven&apos;t placed any orders yet.</p>
+          <Link href="/products" className="shop-btn shop-btn-primary">
             Browse products
           </Link>
         </div>
       ) : (
-        <div className="grid gap-3">
-          {orders.map((order) => (
-            <article key={order.id} className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold">{order.code}</p>
-                  <Badge tone={tone(order.status)}>{order.status.replaceAll("_", " ")}</Badge>
+        <ul className="order-list">
+          {orders.map((order) => {
+            const placed = order.createdAt;
+            const iso = placed.toISOString();
+            const full = formatFullTimestamp(placed);
+            return (
+              <li key={order.id} className="order-card">
+                <div className="order-card-main">
+                  <div className="order-card-id">
+                    <h2 className="order-card-code">{order.code}</h2>
+                    <OrderStatusBadge status={order.status} />
+                  </div>
+                  <p className="order-card-items">
+                    {order.items.map((i) => `${i.nameSnapshot} × ${i.quantity}`).join(", ")}
+                  </p>
                 </div>
-                <p className="mt-1 text-sm text-[var(--muted)]">
-                  {order.items.map((i) => `${i.nameSnapshot} × ${i.quantity}`).join(", ")}
-                </p>
-                <p className="mt-1 text-xs text-[var(--muted)]">
-                  Placed {order.createdAt.toLocaleString()}
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <p className="font-semibold">{formatGhs(order.totalMinor)}</p>
-                <Link href={`/orders/${order.id}`} className="btn btn-secondary btn-sm">
+
+                <div className="order-fact order-fact--date">
+                  <span className="order-fact-label">Date placed</span>
+                  <span className="order-fact-value">
+                    <CalendarDays aria-hidden />
+                    <time dateTime={iso} title={full}>
+                      {formatLongDate(placed)}
+                    </time>
+                  </span>
+                </div>
+
+                <div className="order-fact order-fact--time">
+                  <span className="order-fact-label">Time</span>
+                  <span className="order-fact-value">
+                    <Clock aria-hidden />
+                    <time dateTime={iso} title={full}>
+                      {formatClockTime(placed)}
+                    </time>
+                  </span>
+                </div>
+
+                <div className="order-fact order-fact--total">
+                  <span className="order-fact-label">Total</span>
+                  <span className="order-fact-value">{formatGhs(order.totalMinor)}</span>
+                </div>
+
+                <Link
+                  href={`/orders/${order.id}`}
+                  className="shop-btn order-card-action"
+                  aria-label={`View details for order ${order.code}`}
+                >
                   View details
                 </Link>
-              </div>
-            </article>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

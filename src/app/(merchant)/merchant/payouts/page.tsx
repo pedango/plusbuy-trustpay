@@ -23,7 +23,7 @@ export default async function PayoutsPage() {
         <div>
           <h1 className="page-title">Payouts</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Mobile money withdrawals from your available TrustPay balance
+            Mobile money withdrawals from your available OB Pay balance
           </p>
         </div>
         <Link href="/merchant" className="btn btn-primary btn-sm">

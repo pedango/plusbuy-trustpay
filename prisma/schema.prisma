@@ -109,6 +109,7 @@ model Product {
   imageUrl    String?     @db.Text
   stock       Int         @default(0)
   active      Boolean     @default(true)
+  archivedAt  DateTime?
   createdAt   DateTime    @default(now())
   items       OrderItem[]
 }

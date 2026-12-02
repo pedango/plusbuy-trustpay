@@ -98,7 +98,7 @@ export default function CheckoutPage() {
       <h1 className="page-title mt-2">{formatGhs(view.payment.amountMinor)}</h1>
       <p className="mt-1 text-sm text-[var(--muted)]">Order {view.payment.reference}</p>
       <p className="mt-4 text-sm">
-        Enter the number that should receive the approval prompt. TrustPay holds the payment until you confirm
+        Enter the number that should receive the approval prompt. OB Pay holds the payment until you confirm
         delivery. No real money moves in this demo.
       </p>
       <div className="mt-4 grid gap-2">

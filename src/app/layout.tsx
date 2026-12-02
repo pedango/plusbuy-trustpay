@@ -13,7 +13,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "PlusBuy",
   description:
-    "PlusBuy escrow checkout demo — shop with TrustPay-held payments until delivery is confirmed.",
+    "PlusBuy escrow checkout demo — shop with OB Pay-held payments until delivery is confirmed.",
 };
 
 export default function RootLayout({

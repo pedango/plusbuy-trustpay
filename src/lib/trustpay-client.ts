@@ -3,7 +3,7 @@ import {
   CreatePaymentRequestSchema,
   CreatePaymentResponseSchema,
   CreatePayoutRequestSchema,
-  LedgerEntrySchema,
+  LedgerListSchema,
   MerchantBalanceSchema,
   PaymentSchema,
   PayoutSchema,
@@ -11,7 +11,7 @@ import {
   type CreatePaymentRequest,
   type CreatePaymentResponse,
   type CreatePayoutRequest,
-  type LedgerEntry,
+  type LedgerList,
   type MerchantBalance,
   type Payment,
   type Payout,
@@ -205,20 +205,25 @@ export const trustpayClient = {
     return tpFetch("/merchant/balance", { method: "GET", schema: MerchantBalanceSchema });
   },
 
-  async listLedger(params?: { limit?: number; cursor?: string }): Promise<{
-    items: LedgerEntry[];
-    nextCursor: string | null;
-  }> {
+  async listLedger(params?: {
+    limit?: number;
+    cursor?: string;
+    from?: string;
+    to?: string;
+    direction?: "debit" | "credit";
+    q?: string;
+  }): Promise<LedgerList> {
     const q = new URLSearchParams();
     if (params?.limit) q.set("limit", String(params.limit));
     if (params?.cursor) q.set("cursor", params.cursor);
+    if (params?.from) q.set("from", params.from);
+    if (params?.to) q.set("to", params.to);
+    if (params?.direction) q.set("direction", params.direction);
+    if (params?.q) q.set("q", params.q);
     const suffix = q.toString() ? `?${q}` : "";
     return tpFetch(`/merchant/ledger${suffix}`, {
       method: "GET",
-      schema: z.object({
-        items: z.array(LedgerEntrySchema),
-        nextCursor: z.string().nullable(),
-      }),
+      schema: LedgerListSchema,
     });
   },
 

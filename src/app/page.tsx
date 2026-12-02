@@ -1,19 +1,37 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Headphones, LockKeyhole, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, ArrowUp, Mail, MapPin, Phone } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { formatGhs } from "@/lib/money";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AddToCartButton } from "@/components/shop/AddToCartButton";
 import { LandingHeader } from "@/components/shop/LandingHeader";
 import { ProductMedia } from "@/components/shop/ProductMedia";
-import { getSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
+
+const steps = [
+  {
+    title: "Pay with OB Pay",
+    body: "Your payment goes into OB Pay escrow, not straight to the seller.",
+  },
+  {
+    title: "Seller confirms",
+    body: "The seller sees your payment held in escrow, then hands the item to a rider.",
+  },
+  {
+    title: "Track every step",
+    body: "Follow your order from payment to delivery on your order page.",
+  },
+  {
+    title: "Confirm and release",
+    body: "Click Item received when it arrives. Only then is the seller paid.",
+  },
+];
 
 const faqs = [
   {
     q: "When does the seller get paid?",
-    a: "After you click Item received. Until then TrustPay holds the payment.",
+    a: "After you click Item received. Until then OB Pay holds the payment.",
   },
   {
     q: "Does the seller ship the item?",
@@ -26,7 +44,6 @@ const faqs = [
 ];
 
 export default async function HomePage() {
-  const session = await getSession();
   const products = await prisma.product.findMany({
     where: { active: true },
     orderBy: { createdAt: "desc" },
@@ -44,162 +61,178 @@ export default async function HomePage() {
     <div className="store" id="top">
       <LandingHeader />
 
-      <section className="store-hero">
-        <div className="store-hero-copy">
-          <h1>
-            Shop Smart.
-            <span> Pay Safe.</span>
-          </h1>
-          <p>Discover quality products and enjoy secure payments with PlusBuy.</p>
-          <Link href="/products" className="store-cta">
-            Start Shopping <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
-        <div className="store-hero-art" aria-hidden>
-          <div className="store-blob store-blob-orange" />
-          <div className="store-blob store-blob-navy" />
-          <div className="store-bag store-bag-back" />
-          <div className="store-bag store-bag-front" />
-          <div className="store-phone">
-            <div className="store-phone-bar" />
-            <BrandLogo brand="plusbuy" size="sm" />
-            <p>Shop More. Pay Safe.</p>
+      <main>
+        <section className="store-hero" aria-labelledby="hero-title">
+          <div className="store-container">
+            <div className="store-hero-copy">
+              <p className="store-eyebrow">The PlusBuy experience</p>
+              <h1 id="hero-title">
+                <span>Shop Smart.</span>
+                <span className="store-hero-accent">Pay Safe.</span>
+              </h1>
+              <p className="store-hero-lead">Discover quality products and enjoy secure payments with PlusBuy.</p>
+              <Link href="/products" className="store-btn store-btn-primary">
+                Start Shopping <ArrowRight aria-hidden />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="store-trust" aria-label="Why PlusBuy">
-        <article>
-          <ShieldCheck aria-hidden />
-          <div>
-            <strong>Secure Payments</strong>
-            <span>Powered by TrustPay</span>
-          </div>
-        </article>
-        <article>
-          <Truck aria-hidden />
-          <div>
-            <strong>Fast Delivery</strong>
-            <span>A rider collects from the shop</span>
-          </div>
-        </article>
-        <article>
-          <Headphones aria-hidden />
-          <div>
-            <strong>Item received</strong>
-            <span>You release the payment</span>
-          </div>
-        </article>
-        <article>
-          <BadgeCheck aria-hidden />
-          <div>
-            <strong>Trusted Shop</strong>
-            <span>Held until you confirm</span>
-          </div>
-        </article>
-      </section>
+        <section className="store-section" aria-labelledby="featured-title">
+          <div className="store-container">
+            <div className="store-section-head">
+              <h2 id="featured-title">Featured products</h2>
+              <Link href="/products" className="store-link">
+                View all <ArrowRight aria-hidden />
+              </Link>
+            </div>
 
-      <section className="store-section">
-        <div className="store-section-head">
-          <div>
-            <h2>Our Featured Products</h2>
-            <p>Top picks, great prices</p>
+            {products.length === 0 ? (
+              <p className="store-empty">Products from the shop will show here.</p>
+            ) : (
+              <ul className="store-products">
+                {products.map((product) => (
+                  <li key={product.id} className="store-product">
+                    <Link href={`/products/${product.id}`} className="store-product-link">
+                      <span className="store-product-media">
+                        <ProductMedia
+                          imageUrl={product.imageUrl}
+                          colorHex={product.colorHex}
+                          name={product.name}
+                          className="h-full w-full"
+                        />
+                      </span>
+                      <span className="store-product-name">{product.name}</span>
+                    </Link>
+                    <p className="store-product-price">{formatGhs(product.priceMinor)}</p>
+                    <AddToCartButton
+                      pill
+                      productId={product.id}
+                      name={product.name}
+                      priceMinor={product.priceMinor}
+                      colorHex={product.colorHex}
+                      imageUrl={product.imageUrl}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <Link href="/products">
-            View All Products <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+        </section>
+
+        <section id="how-it-works" className="store-section store-section-muted" aria-labelledby="how-title">
+          <div className="store-container">
+            <div className="store-section-head">
+              <div>
+                <h2 id="how-title">How buyer protection works</h2>
+                <p className="store-section-lead">
+                  PlusBuy sells items already in stock at the seller&apos;s shop. OB Pay holds your payment and
+                  releases it to the seller only after you confirm delivery.
+                </p>
+              </div>
+              <div className="store-powered">
+                <span>Payments secured by</span>
+                <BrandLogo brand="trustpay" size="md" />
+              </div>
+            </div>
+
+            <ol className="store-steps">
+              {steps.map((step, index) => (
+                <li key={step.title}>
+                  <span className="store-step-number" aria-hidden>
+                    {index + 1}
+                  </span>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="faqs" className="store-section" aria-labelledby="faq-title">
+          <div className="store-container store-faq">
+            <div>
+              <h2 id="faq-title">Frequently asked questions</h2>
+              <p className="store-section-lead">
+                Still need help? <a href="#contact">Contact the shop</a>.
+              </p>
+            </div>
+            <div className="store-faq-list">
+              {faqs.map((item) => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="store-footer">
+        <div className="store-container store-footer-main">
+          <div className="store-footer-brand">
+            <Link href="/#top" className="store-footer-logo" aria-label="PlusBuy home">
+              <BrandLogo brand="plusbuy" size="md" />
+            </Link>
+            <p>Escrow-protected shopping, powered by OB Pay.</p>
+          </div>
+
+          <nav className="store-footer-nav" aria-label="Footer">
+            <div>
+              <h2>Shop</h2>
+              <ul>
+                <li>
+                  <Link href="/products">All products</Link>
+                </li>
+                <li>
+                  <Link href="/cart">Cart</Link>
+                </li>
+                <li>
+                  <Link href="/orders">My orders</Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h2>Help</h2>
+              <ul>
+                <li>
+                  <a href="#how-it-works">How it works</a>
+                </li>
+                <li>
+                  <a href="#faqs">FAQs</a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+
+          <div id="contact" className="store-footer-contact">
+            <h2>Contact</h2>
+            <ul>
+              <li>
+                <Mail aria-hidden />
+                <a href="mailto:hello@plusbuy.demo">hello@plusbuy.demo</a>
+              </li>
+              <li>
+                <Phone aria-hidden />
+                <a href="tel:+233245550180">+233 24 555 0180</a>
+              </li>
+              <li>
+                <MapPin aria-hidden />
+                <span>12 Independence Avenue, Accra</span>
+              </li>
+            </ul>
+          </div>
         </div>
-        {products.length === 0 ? (
-          <div className="card">
-            <p className="text-[var(--muted)]">Products from the shop will show here.</p>
-          </div>
-        ) : (
-          <div className="store-products">
-            {products.map((product) => (
-              <article key={product.id} className="store-product">
-                <Link href={`/products/${product.id}`} className="store-product-media">
-                  <ProductMedia
-                    imageUrl={product.imageUrl}
-                    colorHex={product.colorHex}
-                    name={product.name}
-                    fit="contain"
-                    className="h-full w-full"
-                  />
-                </Link>
-                <Link href={`/products/${product.id}`} className="store-product-name">
-                  {product.name}
-                </Link>
-                <p className="store-product-price">{formatGhs(product.priceMinor)}</p>
-                <AddToCartButton
-                  pill
-                  productId={product.id}
-                  name={product.name}
-                  priceMinor={product.priceMinor}
-                  colorHex={product.colorHex}
-                  imageUrl={product.imageUrl}
-                />
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
 
-      <section className="store-confidence">
-        <div className="store-confidence-copy">
-          <span className="store-confidence-icon">
-            <LockKeyhole aria-hidden />
-          </span>
-          <div>
-            <h2>Shop with Confidence</h2>
-            <p>
-              Your payment is held securely in escrow with TrustPay and released to the seller only after you
-              confirm receipt.
-            </p>
-          </div>
+        <div className="store-container store-footer-bottom">
+          <p>© {new Date().getFullYear()} PlusBuy · Accra, Ghana</p>
+          <a href="#top">
+            Back to top <ArrowUp aria-hidden />
+          </a>
         </div>
-        <BrandLogo brand="trustpay" size="md" />
-      </section>
-
-      <section className="store-info">
-        <article id="about">
-          <h2>About</h2>
-          <p>
-            PlusBuy lists items that are already in the seller’s shop. You pay through TrustPay, the seller hands
-            the item to a rider, and the money moves when you click Item received.
-          </p>
-        </article>
-        <article id="faqs">
-          <h2>FAQs</h2>
-          {faqs.map((item) => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </article>
-        <article id="contact">
-          <h2>Contact</h2>
-          {session ? (
-            <p>You are signed in as {session.name}.</p>
-          ) : (
-            <p>Sign in to shop, or open the merchant tools if you are posting items from the shop.</p>
-          )}
-          <div className="store-info-links">
-            <Link href={session ? "/orders" : "/login"}>{session ? "Your orders" : "Sign in"}</Link>
-            <Link href="/merchant">Merchant</Link>
-          </div>
-        </article>
-      </section>
-
-      <section className="store-ready">
-        <div>
-          <h2>Ready to shop?</h2>
-          <p>Your money stays in TrustPay until you click Item received.</p>
-        </div>
-        <Link href="/products" className="store-cta">
-          Shop Now <ArrowRight className="h-4 w-4" aria-hidden />
-        </Link>
-      </section>
+      </footer>
     </div>
   );
 }

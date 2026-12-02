@@ -70,7 +70,7 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="page-title text-[var(--tp-brand-dark)]">TrustPay admin</h1>
+      <h1 className="page-title text-[var(--tp-brand-dark)]">OB Pay admin</h1>
       {error ? <p className="text-sm text-[var(--status-bad-fg)]">{error}</p> : null}
       <div className="flex flex-wrap gap-2">
         {tabs.map(([id, label]) => (

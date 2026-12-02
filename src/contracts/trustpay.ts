@@ -72,6 +72,29 @@ export const LedgerEntrySchema = z
     amountMinor: z.number().int(),
     createdAt: z.string().datetime(),
     paymentId: z.string().nullable().optional(),
+    paymentStatus: TpPaymentStatusSchema.nullable(),
+    reference: z.string().nullable(),
+    availableDeltaMinor: z.number().int(),
+    escrowDeltaMinor: z.number().int(),
+    feeMinor: z.number().int(),
+    availableAfterMinor: z.number().int(),
+  })
+  .strict();
+
+export const LedgerListSchema = z
+  .object({
+    items: z.array(LedgerEntrySchema),
+    nextCursor: z.string().nullable(),
+    truncated: z.boolean(),
+    summary: z
+      .object({
+        availableMinor: z.number().int(),
+        escrowMinor: z.number().int(),
+        creditMinor: z.number().int(),
+        debitMinor: z.number().int(),
+        count: z.number().int(),
+      })
+      .strict(),
   })
   .strict();
 

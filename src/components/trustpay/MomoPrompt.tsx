@@ -61,14 +61,14 @@ export function MomoPrompt({
       </p>
       <div className="rounded-[2rem] border-8 border-[var(--tp-brand-dark)] bg-[#111] p-3 text-white shadow-xl">
         <div className="mb-2 flex items-center justify-between px-2 text-[10px] text-white/70">
-          <span>TrustPay</span>
+          <span>OB Pay</span>
           <span>now</span>
         </div>
         <div className="rounded-2xl bg-[#1c1c1c] p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#F5C518]">{networkLabel}</p>
           <h2 className="mt-3 text-lg font-semibold">Payment request</h2>
           <p className="mt-2 text-sm leading-6 text-white/90">
-            Approve <span className="font-semibold">{formatGhs(amountMinor)}</span> to PlusBuy. TrustPay will hold it
+            Approve <span className="font-semibold">{formatGhs(amountMinor)}</span> to PlusBuy. OB Pay will hold it
             in escrow until you confirm delivery.
           </p>
           <dl className="mt-4 space-y-1 text-sm">

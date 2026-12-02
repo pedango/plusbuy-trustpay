@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             </div>
             <div className="rounded-lg border border-[var(--border)] px-3 py-2">
               <dt className="text-[var(--muted)]">Checkout</dt>
-              <dd className="font-medium">TrustPay escrow</dd>
+              <dd className="font-medium">OB Pay escrow</dd>
             </div>
           </dl>
           <ProductPurchase
@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               <ShieldCheck className="h-4 w-4" /> Buyer protection
             </p>
             <p className="mt-2 text-sm text-[var(--muted)]">
-              Payment is held in TrustPay until you confirm the item arrived. You can open a dispute if
+              Payment is held in OB Pay until you confirm the item arrived. You can open a dispute if
               something goes wrong.
             </p>
           </div>
@@ -78,7 +78,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       {related.length > 0 ? (
         <section>
           <h2 className="section-title">More products</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="product-grid mt-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}

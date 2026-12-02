@@ -32,7 +32,7 @@ export function CartLink() {
 
   return (
     <Link href="/cart" className="store-icon" aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}>
-      <ShoppingCart className="h-5 w-5" aria-hidden />
+      <ShoppingCart aria-hidden />
       {count > 0 ? <span className="store-cart-count">{count}</span> : null}
     </Link>
   );

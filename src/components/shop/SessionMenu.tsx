@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ShopNavLink } from "@/components/shop/ShopNavLink";
 import { SignOutButton } from "@/components/shop/SignOutButton";
 
 type SessionUser = { name: string; role: string };
@@ -10,7 +11,7 @@ export function SessionMenu({ initial }: { initial: SessionUser | null }) {
 
   if (!user) {
     return (
-      <Link href="/login" className="btn btn-primary btn-sm">
+      <Link href="/login" className="shop-signin">
         Sign in
       </Link>
     );
@@ -18,11 +19,18 @@ export function SessionMenu({ initial }: { initial: SessionUser | null }) {
 
   return (
     <>
-      <Link href="/orders">Orders</Link>
-      {user.role === "MERCHANT" ? <Link href="/merchant">Merchant</Link> : null}
-      {user.role === "TRUSTPAY_ADMIN" ? <Link href="/trustpay/admin">TrustPay</Link> : null}
-      <span className="hidden text-xs text-[var(--muted)] md:inline">{user.name}</span>
-      <SignOutButton />
+      <ShopNavLink href="/orders">Orders</ShopNavLink>
+      {user.role === "MERCHANT" ? <ShopNavLink href="/merchant">Merchant</ShopNavLink> : null}
+      {user.role === "TRUSTPAY_ADMIN" ? <ShopNavLink href="/trustpay/admin">OB Pay</ShopNavLink> : null}
+      <span className="shop-account">
+        <span className="shop-user">
+          <span className="shop-avatar" aria-hidden>
+            {user.name.trim().charAt(0).toUpperCase()}
+          </span>
+          <span className="shop-user-name">{user.name}</span>
+        </span>
+        <SignOutButton className="shop-signout" />
+      </span>
     </>
   );
 }

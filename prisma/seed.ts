@@ -80,7 +80,7 @@ async function upsertUser(data: {
 export async function seedDemo() {
   const apiKey = process.env.TRUSTPAY_API_KEY;
   const webhookSecret = process.env.TRUSTPAY_WEBHOOK_SECRET;
-  const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const appUrl = (process.env.APP_URL ?? "http://localhost:3010").replace(/\/$/, "");
 
   if (!apiKey || !webhookSecret) {
     throw new Error("TRUSTPAY_API_KEY and TRUSTPAY_WEBHOOK_SECRET are required for seed");

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { ProductCard } from "@/components/shop/ProductCard";
 
@@ -21,25 +22,36 @@ export default async function ProductsPage({
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="shop-head">
         <div>
-          <h1 className="page-title">Products</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            {query
-              ? `${products.length} match${products.length === 1 ? "" : "es"} for “${query}”`
-              : `${products.length} listed · Escrow-protected checkout via TrustPay`}
+          <h1 className="shop-title">Products</h1>
+          <p className="shop-meta">
+            {query ? (
+              <>
+                {products.length} match{products.length === 1 ? "" : "es"} for “{query}” ·{" "}
+                <Link href="/products">Clear search</Link>
+              </>
+            ) : (
+              `${products.length} listed · Escrow-protected checkout via OB Pay`
+            )}
           </p>
         </div>
-        <Link href="/cart" className="btn btn-secondary btn-sm">
-          View cart
-        </Link>
+        <form action="/products" className="plp-search" role="search">
+          <Search aria-hidden />
+          <input
+            name="q"
+            type="search"
+            defaultValue={query}
+            placeholder="Search products"
+            aria-label="Search products"
+          />
+        </form>
       </div>
+
       {products.length === 0 ? (
-        <div className="card">
-          <p className="text-[var(--muted)]">
-            {query ? `No products match “${query}”.` : "No products yet. Seed the database to load the demo catalog."}
-          </p>
-        </div>
+        <p className="shop-empty">
+          {query ? `No products match “${query}”.` : "No products yet. Seed the database to load the demo catalog."}
+        </p>
       ) : (
         <div className="product-grid">
           {products.map((product) => (

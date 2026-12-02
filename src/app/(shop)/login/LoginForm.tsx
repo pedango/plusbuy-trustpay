@@ -12,7 +12,7 @@ import { Spinner } from "@/components/ui/Spinner";
 const DEMO_ACCOUNTS = [
   { label: "Merchant", email: "merchant@plusbuy.demo", password: "Demo@1234" },
   { label: "Buyer (John)", email: "john@plusbuy.demo", password: "Demo@1234" },
-  { label: "TrustPay Admin", email: "admin@trustpay.demo", password: "Demo@1234" },
+  { label: "OB Pay Admin", email: "admin@trustpay.demo", password: "Demo@1234" },
 ] as const;
 
 export function LoginForm() {
@@ -65,7 +65,7 @@ export function LoginForm() {
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <BrandLogo brand="plusbuy" size="lg" />
           <p className="max-w-md text-[var(--muted)]">
-            Sign in to shop with escrow-protected checkout powered by TrustPay.
+            Sign in to shop with escrow-protected checkout powered by OB Pay.
           </p>
         </div>
 

@@ -1,4 +1,5 @@
 import type { TrustPayContext } from "@/modules/trustpay/context";
+import { buildStatement, filterStatement, type StatementTxnType } from "@/modules/trustpay/domain/statement";
 
 export type MerchantBalance = {
   escrowMinor: number;
@@ -50,47 +51,84 @@ export async function getMerchantBalance(
 export async function listLedger(
   ctx: TrustPayContext,
   merchantId: string,
-  opts: { limit?: number; cursor?: string } = {},
+  opts: {
+    limit?: number;
+    cursor?: string;
+    from?: Date;
+    to?: Date;
+    direction?: "debit" | "credit";
+    q?: string;
+  } = {},
 ): Promise<{
   items: Array<{
     id: string;
-    type: "HOLD" | "RELEASE" | "REFUND" | "WITHDRAWAL";
+    type: StatementTxnType;
     memo: string | null;
     amountMinor: number;
     createdAt: string;
     paymentId: string | null;
+    paymentStatus: string | null;
+    reference: string | null;
+    availableDeltaMinor: number;
+    escrowDeltaMinor: number;
+    feeMinor: number;
+    availableAfterMinor: number;
   }>;
   nextCursor: string | null;
+  truncated: boolean;
+  summary: {
+    availableMinor: number;
+    escrowMinor: number;
+    creditMinor: number;
+    debitMinor: number;
+    count: number;
+  };
 }> {
-  const limit = Math.min(opts.limit ?? 20, 100);
+  const limit = Math.min(Math.max(opts.limit ?? 20, 1), 500);
   const txns = await ctx.db.tpLedgerTxn.findMany({
-    where: {
-      merchantId,
-      ...(opts.cursor ? { createdAt: { lt: new Date(opts.cursor) } } : {}),
+    where: { merchantId },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    include: {
+      entries: true,
+      payment: { select: { reference: true, status: true } },
     },
-    orderBy: { createdAt: "desc" },
-    take: limit + 1,
-    include: { entries: true },
   });
 
-  const page = txns.slice(0, limit);
-  const items = page.map((txn) => {
-    const merchantFacing =
-      txn.entries.find((e) =>
-        ["MERCHANT_AVAILABLE", "ESCROW", "MERCHANT_WITHDRAWN", "BUYER_REFUNDED"].includes(
-          e.account,
-        ),
-      ) ?? txn.entries[0];
-    return {
+  const statement = buildStatement(
+    txns.map((txn) => ({
       id: txn.id,
       type: txn.type,
       memo: txn.memo,
-      amountMinor: merchantFacing?.amountMinor ?? 0,
-      createdAt: txn.createdAt.toISOString(),
+      createdAt: txn.createdAt,
       paymentId: txn.paymentId,
-    };
+      paymentReference: txn.payment?.reference ?? null,
+      paymentStatus: txn.payment?.status ?? null,
+      entries: txn.entries.map((entry) => ({ account: entry.account, amountMinor: entry.amountMinor })),
+    })),
+  );
+  const matched = filterStatement(statement, {
+    from: opts.from,
+    to: opts.to,
+    direction: opts.direction,
+    q: opts.q,
   });
+  const newestFirst = [...matched].reverse();
+  const cursorAt = opts.cursor ? new Date(opts.cursor).getTime() : null;
+  const afterCursor =
+    cursorAt == null ? newestFirst : newestFirst.filter((row) => new Date(row.createdAt).getTime() < cursorAt);
+  const items = afterCursor.slice(0, limit);
+  const last = items[items.length - 1];
 
-  const next = txns.length > limit ? (page[page.length - 1]?.createdAt.toISOString() ?? null) : null;
-  return { items, nextCursor: next };
+  return {
+    items,
+    nextCursor: afterCursor.length > limit && last ? last.createdAt : null,
+    truncated: matched.length > items.length,
+    summary: {
+      availableMinor: statement[statement.length - 1]?.availableAfterMinor ?? 0,
+      escrowMinor: statement.reduce((sum, row) => sum + row.escrowDeltaMinor, 0),
+      creditMinor: matched.reduce((sum, row) => sum + Math.max(0, row.availableDeltaMinor), 0),
+      debitMinor: matched.reduce((sum, row) => sum + Math.max(0, -row.availableDeltaMinor), 0),
+      count: matched.length,
+    },
+  };
 }
